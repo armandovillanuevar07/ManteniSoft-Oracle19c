@@ -15,12 +15,21 @@ class Equipo(db.Model):
     area = db.Column(db.String(100), nullable=False)
     fecha_ultimo_mantenimiento = db.Column(db.Date, nullable=False)
 
-    mantenimientos = db.relationship(
+    _mantenimientos = db.relationship(
         "Mantenimiento",
         backref="equipo",
         lazy=True,
         cascade="all, delete-orphan"
     )
+
+    @property
+    def mantenimientos(self):
+        """Expone los mantenimientos sin permitir modificar la colección."""
+        return tuple(self._mantenimientos)
+
+    def agregar_mantenimiento(self, mantenimiento):
+        """Agrega un mantenimiento a la colección interna."""
+        self._mantenimientos.append(mantenimiento)
 
     def __repr__(self):
         return f"<Equipo {self.codigo}: {self.nombre}>"

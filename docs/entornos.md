@@ -2,7 +2,9 @@
 
 ## 1. Introducción
 
-ManteniSoft considera tres entornos para organizar el desarrollo, la validación y la futura ejecución de la aplicación. Esta separación permite controlar los cambios, verificar las funcionalidades y reducir el riesgo de introducir errores.
+ManteniSoft contempla tres entornos principales para organizar el desarrollo, la validación y la futura ejecución de la aplicación: desarrollo, pruebas y producción.
+
+Esta separación permite controlar los cambios, verificar las funcionalidades y reducir el riesgo de introducir errores. Además, se contempla la preparación técnica para una futura migración hacia Oracle Database 19c.
 
 ## 2. Entorno de desarrollo (Development)
 
@@ -12,7 +14,8 @@ Es el entorno utilizado para programar, modificar y ejecutar las funcionalidades
 - Arquitectura del equipo: Apple Silicon.
 - Lenguaje: Python 3.14.10.
 - Framework: Flask.
-- Base de datos: SQLite.
+- ORM: Flask-SQLAlchemy y SQLAlchemy.
+- Base de datos operativa: SQLite.
 - Editor: Visual Studio Code.
 - Entorno virtual: `.venv`.
 - Control de versiones: Git.
@@ -26,83 +29,68 @@ Se utiliza para comprobar que las funcionalidades de ManteniSoft trabajen correc
 
 Características:
 
-- Herramienta de pruebas: pytest.
-- Complemento de cobertura: pytest-cov.
-- Base de datos: SQLite en memoria.
+- Herramienta de pruebas: pytest 9.2.0.
+- Complemento de cobertura: pytest-cov 7.1.0.
+- Base de datos: SQLite aislada para las pruebas.
 - Ejecución local: `python -m pytest -v`.
 - Ejecución con cobertura: `python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=100 -v`.
 - Integración continua: GitHub Actions.
 
-El proyecto cuenta con 23 pruebas automatizadas que verifican:
+Las pruebas automatizadas verifican:
 
-- Visualización del panel principal.
-- Registro y validación de equipos.
-- Programación de mantenimientos.
-- Finalización de mantenimientos.
-- Indicadores del panel.
-- Visualización y filtrado del módulo Seguimiento.
-- Validaciones de datos y manejo de registros inexistentes.
-- Configuración de los entornos.
-- Representación de los modelos.
+- Funcionalidades web de la aplicación.
+- Registro y consulta de equipos.
+- Programación y finalización de mantenimientos.
+- Indicadores y filtros del módulo Seguimiento.
+- Validaciones y reglas de negocio.
+- Servicios y entidades del dominio.
+- Contratos y adaptadores de repositorios.
+- Configuración de los motores de base de datos.
+- Fábrica de repositorios.
+- Componentes de conexión Oracle mediante simulaciones.
+- Comportamiento de la aplicación Flask.
+- Rendimiento de inserción y conteo de 10 000 registros en SQLite.
 
-Las pruebas utilizan una base de datos SQLite en memoria para mantener aislados los datos de prueba y evitar modificar la base de datos de desarrollo.
+### 3.1 Resultados de la última ejecución
 
-En la última ejecución local reportada se obtuvieron los siguientes resultados:
+En la última ejecución local se obtuvieron los siguientes resultados:
 
 | Indicador | Resultado |
 |---|---:|
-| Pruebas automatizadas aprobadas | 23 |
+| Pruebas automatizadas ejecutadas | 95 |
+| Pruebas aprobadas | 95 |
 | Pruebas fallidas | 0 |
-| Sentencias cubiertas | 131 de 131 |
+| Tiempo de ejecución | 0.67 segundos |
+| Sentencias evaluadas | 313 |
+| Sentencias cubiertas | 313 |
 | Cobertura de sentencias | 100 % |
 
-El porcentaje indicado corresponde a cobertura de sentencias y no necesariamente a cobertura de ramas.
+La cobertura indicada corresponde a cobertura de sentencias y no necesariamente a cobertura de ramas.
+
+Las pruebas de persistencia e integración utilizan SQLite. Los componentes relacionados con Oracle se verifican mediante simulaciones cuando corresponde, sin establecer conexiones reales con Oracle Database 19c.
 
 ## 4. Integración continua (CI)
 
 ManteniSoft utiliza GitHub Actions para automatizar la validación del código.
 
-El flujo configurado ejecuta las pruebas automatizadas cuando se realizan eventos de integración definidos en el repositorio, como los envíos a las ramas `main` y `develop`, y las solicitudes de integración dirigidas a dichas ramas.
+El flujo configurado ejecuta las pruebas automatizadas cuando se realizan eventos de integración en las ramas `main` y `develop`.
 
 El proceso contempla:
 
 1. Obtener el código del repositorio.
 2. Configurar Python 3.14.
-3. Instalar las dependencias del archivo `requirements.txt`.
-4. Ejecutar las pruebas con pytest y pytest-cov.
+3. Instalar las dependencias de `requirements.txt`.
+4. Ejecutar las pruebas mediante pytest y pytest-cov.
 5. Verificar que la cobertura de sentencias alcance el mínimo configurado del 100 %.
 
 Esta automatización permite detectar errores antes de integrar cambios en las ramas principales.
 
+El flujo implementado corresponde a integración continua (CI). No se ha configurado un proceso de despliegue continuo (CD).
+
 ## 5. Entorno de producción (Production)
 
-Representa el entorno destinado a utilizar la aplicación de manera estable.
+Representa el entorno previsto para utilizar la aplicación de manera estable.
 
-Para una futura implementación se consideran las siguientes características:
+La configuración contempla:
 
-- Configuración de Flask con el modo de depuración desactivado.
-- Uso de variables de entorno para proteger las claves de configuración.
-- Base de datos persistente.
-- Instalación de dependencias mediante `requirements.txt`.
-- Despliegue en un servidor compatible con aplicaciones Python.
-- Configuración de medidas de seguridad y respaldo de información.
-
-El despliegue en producción queda planteado como una etapa posterior del proyecto académico. Por tanto, no se considera una implementación realizada.
-
-## 6. Flujo de trabajo y control de versiones
-
-El desarrollo utiliza Git y GitHub para administrar los cambios del proyecto.
-
-El flujo de trabajo contempla:
-
-1. Crear ramas `feature` para desarrollar funcionalidades específicas.
-2. Realizar y probar los cambios en el entorno local.
-3. Integrar las funcionalidades en `develop` mediante solicitudes de integración (Pull Requests).
-4. Ejecutar las validaciones automatizadas mediante GitHub Actions.
-5. Integrar en `main` las versiones que hayan sido revisadas y validadas.
-
-Este procedimiento permite mantener organizados los cambios y disponer de una versión estable del proyecto.
-
-## 7. Conclusión
-
-La separación de entornos y el uso de integración continua permiten organizar el desarrollo de ManteniSoft, verificar sus funcionalidades y controlar la calidad del código. Asimismo, la documentación establece las condiciones necesarias para una futura implementación en producción.
+- Modo de depuración de Flask desactivado

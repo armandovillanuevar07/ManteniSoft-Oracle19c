@@ -1,5 +1,7 @@
-
 import os
+
+from app.database.db_config import obtener_database_url
+
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -10,9 +12,15 @@ class Config:
         "clave-desarrollo-manteni-soft"
     )
 
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL",
-        "sqlite:///manteni_soft.db"
+    DB_ENGINE = os.environ.get(
+        "DB_ENGINE",
+        "sqlite"
+    ).lower()
+
+    SQLALCHEMY_DATABASE_URI = (
+        obtener_database_url()
+        if DB_ENGINE == "sqlite"
+        else None
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
