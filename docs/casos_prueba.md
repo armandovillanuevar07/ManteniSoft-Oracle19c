@@ -2,83 +2,106 @@
 
 ## 1. Objetivo
 
-Documentar catorce casos de prueba representativos del sistema ManteniSoft,
-con el propósito de verificar el funcionamiento del registro de equipos,
-la programación y finalización de mantenimientos, el módulo de seguimiento
-y la configuración y representación interna de sus componentes.
+Documentar la estrategia de pruebas y los casos representativos utilizados para verificar la calidad funcional y técnica de ManteniSoft después de su proceso de reingeniería.
 
-Los casos incluyen pruebas de caja negra y caja blanca para evaluar tanto
-el comportamiento observable como determinados elementos internos
-de la aplicación.
+La validación comprende las funcionalidades web, las reglas de negocio, los servicios, los repositorios SQLite, los modelos de dominio, la configuración de bases de datos y los componentes de preparación para una futura migración hacia Oracle Database 19c.
+
+Se utilizan pruebas de caja negra, caja blanca, unitarias, de integración y rendimiento para comprobar el comportamiento del sistema y detectar posibles errores.
 
 ## 2. Entorno de pruebas
 
 - Aplicación: ManteniSoft.
-- Framework: Flask.
 - Lenguaje: Python 3.14.10.
-- Base de datos de pruebas: SQLite en memoria.
-- Herramienta: pytest.
-- Cliente: Flask test_client.
-- Archivo de pruebas: `tests/test_app.py`.
+- Framework web: Flask.
+- ORM: Flask-SQLAlchemy y SQLAlchemy.
+- Base de datos operativa de pruebas: SQLite.
+- Herramienta de automatización: pytest 9.2.0.
+- Medición de cobertura: pytest-cov 7.1.0.
+- Entorno de ejecución: macOS, Apple Silicon.
+- Integración continua: GitHub Actions.
+- Motor Oracle 19c: contemplado como objetivo de migración, sin instalación ni ejecución real.
 
-Cada prueba utiliza una base de datos independiente en memoria, preparada
-mediante las fixtures `app` y `client`.
+Las pruebas utilizan bases de datos SQLite aisladas y mecanismos de simulación para verificar componentes relacionados con Oracle sin establecer una conexión real con dicho motor.
 
 ## 3. Plan formal de pruebas
 
 ### 3.1 Objetivo del plan
 
-Establecer las actividades y criterios necesarios para verificar la calidad funcional y técnica de ManteniSoft, mediante pruebas de caja negra y caja blanca, así como pruebas automatizadas que permitan detectar errores y comprobar el comportamiento esperado de la aplicación.
+Establecer las actividades, técnicas y criterios necesarios para verificar la calidad de ManteniSoft después de su reingeniería, comprobando el funcionamiento de las diferentes capas de la arquitectura y la correcta integración entre sus componentes.
 
 ### 3.2 Alcance
 
-Las pruebas comprenden las siguientes funcionalidades y componentes:
+Las pruebas comprenden:
 
-- Registro y validación de equipos.
-- Programación de mantenimientos.
-- Finalización de mantenimientos.
-- Consulta y filtrado de mantenimientos.
-- Selección de configuraciones de desarrollo, pruebas y producción.
-- Representación interna de los modelos Equipo y Mantenimiento.
+- Registro y consulta de equipos.
+- Programación y finalización de mantenimientos.
+- Consulta y filtrado de actividades.
+- Validaciones de datos y reglas de negocio.
+- Servicios de equipos y mantenimientos.
+- Entidades del dominio.
+- Contratos y adaptadores de repositorios SQLite.
+- Configuración de los motores de base de datos.
+- Fábrica de repositorios.
+- Comportamiento de la conexión Oracle mediante simulaciones.
+- Inicialización de la aplicación Flask.
+- Pruebas de rendimiento mediante la inserción de 10 000 mantenimientos.
+- Cobertura de sentencias del código de aplicación.
 
-No se incluyen pruebas de rendimiento, seguridad avanzada, concurrencia ni despliegue en producción.
+No se incluyen pruebas de conexión real con Oracle 19c, concurrencia multiusuario, seguridad avanzada ni despliegue en producción.
 
 ### 3.3 Estrategia de pruebas
 
-Se aplican dos técnicas principales:
+Se utilizan las siguientes técnicas:
 
-**Pruebas de caja negra:** verifican el comportamiento observable de la aplicación mediante solicitudes HTTP GET y POST, sin depender de la implementación interna. Se utilizan para comprobar registros, validaciones, programación, finalización y seguimiento de mantenimientos.
+**Pruebas de caja negra:** verifican el comportamiento observable mediante solicitudes HTTP y resultados funcionales, sin depender directamente de la implementación interna.
 
-**Pruebas de caja blanca:** verifican elementos internos específicos del código, como la selección de configuraciones de la aplicación y los métodos de representación de los modelos.
+**Pruebas de caja blanca:** verifican condiciones, métodos y componentes internos de la aplicación, incluyendo configuraciones, modelos y comportamiento de los servicios.
+
+**Pruebas unitarias:** comprueban componentes de manera aislada mediante dependencias controladas y simulaciones.
+
+**Pruebas de integración:** verifican la interacción entre servicios, repositorios y SQLite.
+
+**Pruebas de rendimiento:** evalúan la inserción y consulta de 10 000 registros en SQLite, midiendo los tiempos de ejecución.
 
 ### 3.4 Herramientas utilizadas
 
-- Python 3.14.10: lenguaje de programación.
-- Flask: framework de desarrollo web.
-- pytest: ejecución y organización de pruebas automatizadas.
-- Flask test_client: simulación de solicitudes HTTP.
-- SQLite en memoria: almacenamiento aislado para las pruebas.
-- pytest-cov: medición de cobertura de código.
-- GitHub Actions: ejecución automatizada de pruebas en el flujo de integración continua.
+- Python 3.14.10.
+- Flask y Flask-SQLAlchemy.
+- SQLAlchemy.
+- pytest.
+- pytest-cov.
+- SQLite.
+- Flask test_client.
+- GitHub Actions.
+- Mecanismos de simulación para las pruebas de componentes Oracle.
 
 ### 3.5 Criterios de aceptación
 
-Se consideran satisfactorias las pruebas cuando:
+Las pruebas se consideran satisfactorias cuando:
 
-- Las operaciones válidas producen las respuestas esperadas.
-- Los datos obligatorios y formatos inválidos son rechazados correctamente.
-- Los códigos duplicados y las referencias a equipos inexistentes son controlados.
-- Los mantenimientos se muestran de acuerdo con su estado y fecha programada.
-- Las configuraciones de pruebas y producción presentan los valores esperados.
-- Los métodos de representación generan las cadenas definidas para cada modelo.
-- Todas las pruebas automatizadas ejecutadas finalizan correctamente.
-- La cobertura de sentencias cumple el umbral configurado del 100 %.
+- Las operaciones válidas producen los resultados esperados.
+- Los datos obligatorios y formatos inválidos son rechazados.
+- Los códigos duplicados y equipos inexistentes son controlados.
+- Los servicios aplican correctamente las reglas de negocio.
+- Los repositorios SQLite realizan las operaciones esperadas.
+- Los filtros e indicadores de mantenimiento presentan resultados consistentes.
+- La configuración selecciona correctamente el motor solicitado.
+- Los componentes de conexión Oracle responden correctamente en los escenarios simulados.
+- La prueba de rendimiento procesa los 10 000 registros previstos.
+- Todas las pruebas automatizadas finalizan correctamente.
+- La cobertura de sentencias alcanza el umbral mínimo del 100 %.
 
 ### 3.6 Condiciones de ejecución
 
-Las pruebas se ejecutan en un entorno aislado mediante una base de datos SQLite en memoria. Cada caso utiliza las fixtures de preparación y limpieza definidas en `tests/test_app.py`, evitando que los datos de una prueba afecten a otra.
+Las pruebas se ejecutan en un entorno Python aislado mediante el entorno virtual del proyecto.
 
-Los resultados se verifican mediante aserciones automatizadas. La ejecución completa también genera un informe de cobertura para identificar las sentencias del código que fueron ejecutadas durante las pruebas.
+La persistencia se valida utilizando SQLite, mientras que las pruebas relacionadas con Oracle utilizan simulaciones y no requieren una instancia real de Oracle Database 19c.
+
+Los resultados se verifican mediante aserciones automatizadas. La cobertura se mide mediante pytest-cov y se exige un mínimo del 100 % de sentencias cubiertas.
+
+La ejecución completa se realiza mediante:
+
+`python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=100 -v`
 
 ## 4. Casos de prueba
 
@@ -317,83 +340,92 @@ Los resultados se verifican mediante aserciones automatizadas. La ejecución com
 
 ## 5. Resumen de resultados
 
+### 5.1 Casos de prueba documentados
+
+Se documentaron 14 casos representativos de prueba:
+
+- Casos de caja negra: 10.
+- Casos de caja blanca: 4.
+- Casos aprobados: 14.
+- Casos fallidos: 0.
+
+### 5.2 Resultados de las pruebas automatizadas
+
+En la última ejecución se obtuvieron los siguientes resultados:
+
 | Indicador | Resultado |
 |---|---:|
-| Casos documentados | 14 |
-| Casos de caja negra | 10 |
-| Casos de caja blanca | 4 |
-| Casos aprobados | 14 |
-| Casos fallidos | 0 |
-| Porcentaje de aprobación documentado | 100 % |
-| Pruebas automatizadas existentes | 25 |
-| Pruebas aprobadas en la última ejecución registrada | 25 |
-| Cobertura de sentencias | 100 % (131/131) |
+| Pruebas automatizadas ejecutadas | 95 |
+| Pruebas aprobadas | 95 |
+| Pruebas fallidas | 0 |
+| Tiempo de ejecución | 0.67 segundos |
+| Sentencias evaluadas | 313 |
+| Sentencias cubiertas | 313 |
+| Cobertura de sentencias | 100 % |
 
-Los catorce casos documentados corresponden a pruebas automatizadas existentes
-en `tests/test_app.py`. Los diez primeros evalúan el comportamiento observable
-del sistema mediante solicitudes HTTP. Los cuatro restantes verifican
-elementos internos de configuración y representación de los modelos.
+Distribución de las pruebas automatizadas:
 
-En la última ejecución completa reportada se obtuvieron 25 pruebas aprobadas,
-con 131 de 131 sentencias cubiertas (100 % de cobertura de sentencias).
+| Categoría | Pruebas |
+|---|---:|
+| Pruebas funcionales de la aplicación | 25 |
+| Pruebas unitarias | 39 |
+| Pruebas de integración | 30 |
+| Pruebas de rendimiento | 1 |
+| **Total** | **95** |
+
+La cobertura obtenida corresponde a cobertura de sentencias, no a cobertura de ramas.
+
+### 5.3 Integración continua
+
+El proyecto utiliza GitHub Actions para ejecutar automáticamente las pruebas cuando se realizan cambios mediante `push` o `pull_request` hacia las ramas `main` y `develop`.
+
+El flujo verifica la instalación de dependencias, ejecuta las pruebas automatizadas y exige una cobertura mínima del 100 % de sentencias.
+
+### 5.4 Validación de la preparación para Oracle
+
+Se incorporaron componentes de configuración y conexión destinados a una futura integración con Oracle Database 19c. Su comportamiento se verifica mediante pruebas unitarias con simulaciones (*mocks*).
+
+No se realizó una conexión ni ejecución real sobre Oracle Database 19c, debido a que su instalación y ejecución no forman parte de los requisitos establecidos para esta evaluación.
 
 ## 6. Observaciones
 
-- Las pruebas utilizan una base de datos SQLite en memoria para evitar
-  modificar los datos de desarrollo.
-- Los casos de seguimiento utilizan fechas relativas al día de ejecución.
-- La cobertura del 100 % corresponde a cobertura de sentencias, no
-  necesariamente a cobertura de ramas.
-- Los resultados documentados corresponden a las aserciones implementadas
-  en las pruebas automatizadas.
+1. La separación entre servicios, dominio y repositorios permite organizar las responsabilidades del sistema.
+2. Los servicios centralizan las reglas de negocio y las validaciones.
+3. Los contratos de repositorio definen las operaciones que deben implementar los adaptadores de persistencia.
+4. El adaptador SQLite permite ejecutar las operaciones actuales de persistencia.
+5. La fábrica de repositorios centraliza la selección del motor de base de datos.
+6. La configuración Oracle contempla variables de entorno para los parámetros de conexión.
+7. Las pruebas unitarias permiten verificar componentes de manera aislada.
+8. Las pruebas de integración comprueban la interacción entre servicios y repositorios.
+9. La prueba de rendimiento evalúa la inserción y consulta de 10 000 registros utilizando SQLite.
+10. La integración continua automatiza la validación del proyecto mediante GitHub Actions.
 
-## 7. Análisis de resultados y recomendaciones de mejora
-### Análisis de los catorce casos de prueba
-Los catorce casos de prueba documentados obtuvieron resultados satisfactorios. Estos forman parte de un conjunto de 25 pruebas automatizadas, todas aprobadas en la última ejecución registrada. Asimismo, el proyecto alcanzó una cobertura del 100 % de sentencias, equivalente a 131 de 131 sentencias ejecutadas.
-Los casos CP-01 a CP-08, CP-13 y CP-14 corresponden a pruebas de caja negra, mientras que CP-09 a CP-12 corresponden a pruebas de caja blanca. Estas últimas permiten verificar aspectos internos de la configuración y representación de los modelos.
+## 7. Análisis, limitaciones y recomendaciones
 
-- CP-01: Se verificó el registro correcto de un equipo con todos los datos obligatorios.
-- CP-02: Se comprobó que el sistema muestra un mensaje de validación cuando existen campos vacíos.
-- CP-03: Se verificó que el sistema detecta códigos de equipos duplicados.
-- CP-04: Se comprobó la programación correcta de un mantenimiento para un equipo registrado.
-- CP-05: Se verificó que el sistema identifica fechas con formato inválido.
-- CP-06: Se comprobó el cambio de estado de un mantenimiento de Pendiente a Completado.
-- CP-07: Se verificó que el módulo de seguimiento muestra todos los mantenimientos registrados.
-- CP-08: Se comprobó que el filtro Vencido muestra únicamente los mantenimientos pendientes con fechas anteriores a la actual.
-- CP-13: Se comprobó que el sistema rechaza una descripción compuesta únicamente por espacios en blanco al programar un mantenimiento.
-- CP-14: Se verificó que el sistema rechaza un identificador de equipo no numérico al programar un mantenimiento.
-- CP-09: Se comprobó que la aplicación selecciona correctamente la configuración del entorno de pruebas.
-- CP-10: Se verificó que la configuración de producción mantiene desactivados los modos DEBUG y TESTING.
-- CP-11: Se comprobó que el método `__repr__()` del modelo Equipo genera la representación esperada.
-- CP-12: Se verificó que el método `__repr__()` del modelo Mantenimiento genera la representación esperada.
+### 7.1 Análisis de resultados
 
-Los resultados indican que las funcionalidades evaluadas cumplen con el comportamiento esperado en los escenarios definidos.
+Los resultados muestran que las 95 pruebas automatizadas fueron aprobadas y que se alcanzó una cobertura del 100 % de sentencias del código de aplicación evaluado.
 
-### Identificación de las funcionalidades críticas
-Se identificaron cuatro funcionalidades críticas para el funcionamiento del sistema:
-- Registro de equipos: permite almacenar los equipos y evita registros incompletos o duplicados.
-- Programación de mantenimientos: permite organizar las actividades de mantenimiento y validar las fechas ingresadas.
-- Finalización de mantenimientos: permite actualizar el estado de las actividades realizadas.
-- Seguimiento de mantenimientos: permite consultar los registros e identificar los mantenimientos vencidos.
+La arquitectura reestructurada permite separar las responsabilidades de presentación, lógica de negocio, dominio y persistencia. Esto facilita el mantenimiento, las pruebas y la incorporación futura de nuevos adaptadores de base de datos.
 
-Estas funcionalidades son esenciales porque permiten mantener un control adecuado de los equipos y sus actividades de mantenimiento.
+La validación de rendimiento demuestra el comportamiento del sistema en un escenario de carga de 10 000 registros sobre SQLite. Este resultado no debe interpretarse como una medición del rendimiento de Oracle Database 19c.
 
-### Limitaciones de las pruebas actuales
-Aunque los catorce casos fueron aprobados, las pruebas presentan algunas limitaciones:
-- No se evalúa la edición o eliminación de equipos y mantenimientos.
-- No se comprueba el comportamiento del sistema ante solicitudes simultáneas.
-- No se realizan pruebas de rendimiento con grandes cantidades de registros.
-- No se evalúan aspectos de seguridad, como el acceso no autorizado.
-- No se comprueba el comportamiento ante fallos de conexión o errores de base de datos.
+### 7.2 Limitaciones
 
-Por lo tanto, los resultados satisfactorios no garantizan que el sistema esté libre de errores en escenarios diferentes a los evaluados.
+- No se realizaron pruebas de conexión real con Oracle Database 19c.
+- Los componentes Oracle fueron verificados mediante simulaciones cuando correspondía.
+- No se realizaron pruebas de concurrencia con múltiples usuarios.
+- No se evaluó el rendimiento de la aplicación sobre Oracle Database 19c.
+- La prueba de carga de 10 000 registros se ejecutó únicamente con SQLite.
+- El flujo de GitHub Actions implementa integración continua (CI); no se ha configurado un despliegue continuo (CD).
+- No se realizaron pruebas avanzadas de seguridad ni una validación en un entorno de producción.
 
-### Recomendaciones de mejora para futuras versiones
-Se recomienda implementar las siguientes mejoras:
-- Ampliar los casos de prueba: incluir escenarios de edición, eliminación y validación de datos adicionales.
-- Incorporar pruebas de seguridad: verificar que únicamente los usuarios autorizados puedan modificar información.
-- Realizar pruebas de rendimiento: evaluar el funcionamiento del sistema con un mayor volumen de equipos y mantenimientos.
-- Mejorar el manejo de errores: comprobar las respuestas ante fallos de conexión, base de datos y solicitudes incorrectas.
-- Fortalecer la automatización: ampliar el proceso actual de integración continua mediante GitHub Actions y evaluar la incorporación de despliegue automatizado en futuras versiones.
+### 7.3 Recomendaciones
 
-Estas mejoras permitirán aumentar la cobertura de pruebas, detectar errores oportunamente y mejorar la confiabilidad del sistema en futuras versiones.
+1. Implementar los adaptadores de repositorio para Oracle Database 19c.
+2. Ejecutar pruebas de integración contra una instancia Oracle cuando se disponga del entorno.
+3. Validar la correspondencia entre los modelos actuales y el esquema relacional Oracle.
+4. Evaluar el rendimiento con diferentes volúmenes de información.
+5. Incorporar pruebas de concurrencia y seguridad.
+6. Implementar un flujo de despliegue continuo cuando exista un entorno de destino.
+7. Mantener actualizados los casos de prueba y los indicadores de calidad después de cada modificación.
